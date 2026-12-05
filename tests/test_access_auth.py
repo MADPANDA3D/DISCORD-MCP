@@ -1,3 +1,4 @@
+import base64
 import importlib
 import json
 import os
@@ -319,6 +320,51 @@ class AccessControlTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(receive_calls, 1)
         self.assertEqual(self.downstream.calls, 1)
         self.assertEqual(self.downstream.received_body, json.dumps(request).encode())
+
+    async def test_portal_accepts_reported_mp4_attachment_request_size(self):
+        decoded_size = 4_512_399
+        encoded_attachment = base64.b64encode(b"\0" * decoded_size).decode("ascii")
+        request = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "send_message",
+                "arguments": {
+                    "channel_id": TEST_CHANNEL_ID,
+                    "message": "attachment boundary regression",
+                    "file_base64": encoded_attachment,
+                    "file_name": "discord-lesson.mp4",
+                    "confirm": "CONFIRM APPLY",
+                },
+            },
+        }
+        encoded_request = json.dumps(request).encode("utf-8")
+        self.assertGreater(len(encoded_request), 6_000_000)
+        self.assertLess(len(encoded_request), 8_388_608)
+        middleware = self.security.AccessControlMiddleware(
+            self.downstream,
+            build_config(
+                self.security,
+                "portal",
+                MCP_REQUEST_BODY_MAX_BYTES="8388608",
+            ),
+        )
+
+        status, body, receive_calls = await invoke(
+            middleware,
+            headers={
+                "X-MADPANDA-PORTAL-GRANT": TEST_PORTAL_GRANT,
+                "Content-Length": str(len(encoded_request)),
+            },
+            body=encoded_request,
+        )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(body, b'{"ok":true}')
+        self.assertEqual(receive_calls, 1)
+        self.assertEqual(self.downstream.calls, 1)
+        self.assertEqual(len(self.downstream.received_body), len(encoded_request))
 
     async def test_standalone_requires_strict_bearer_auth(self):
         middleware = self.security.AccessControlMiddleware(

@@ -10,6 +10,10 @@ class PortalComposePolicyTests(unittest.TestCase):
 
         self.assertIn('MCP_ADMIN_TOOLS_ENABLED: "true"', compose)
         self.assertIn("DISCORD_CREDENTIAL_MODE: request", compose)
+        self.assertIn(
+            "MCP_REQUEST_BODY_MAX_BYTES: ${MCP_REQUEST_BODY_MAX_BYTES:-8388608}",
+            compose,
+        )
 
 
 if __name__ == "__main__":
