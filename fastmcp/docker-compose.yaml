@@ -19,9 +19,9 @@ services:
       MCP_ADMIN_TOOLS_ENABLED: "true"
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost:*,127.0.0.1:*,[::1]:*,discord-mcp:*}
       # Base64 expands binary attachments by roughly one third. Keep the
-      # Portal profile large enough for the supported 4.5 MB upload path while
+      # Portal profile large enough for the reported 9.7 MB upload path while
       # retaining the authenticated runtime's bounded-body protection.
-      MCP_REQUEST_BODY_MAX_BYTES: ${MCP_REQUEST_BODY_MAX_BYTES:-8388608}
+      MCP_REQUEST_BODY_MAX_BYTES: ${MCP_REQUEST_BODY_MAX_BYTES:-16777216}
     networks:
       - default
       - mcp-network
