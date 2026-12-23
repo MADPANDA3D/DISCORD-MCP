@@ -322,7 +322,7 @@ class AccessControlTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.downstream.received_body, json.dumps(request).encode())
 
     async def test_portal_accepts_reported_mp4_attachment_request_size(self):
-        decoded_size = 4_512_399
+        decoded_size = 9_726_459
         encoded_attachment = base64.b64encode(b"\0" * decoded_size).decode("ascii")
         request = {
             "jsonrpc": "2.0",
@@ -340,14 +340,14 @@ class AccessControlTests(unittest.IsolatedAsyncioTestCase):
             },
         }
         encoded_request = json.dumps(request).encode("utf-8")
-        self.assertGreater(len(encoded_request), 6_000_000)
-        self.assertLess(len(encoded_request), 8_388_608)
+        self.assertGreater(len(encoded_request), 12_000_000)
+        self.assertLess(len(encoded_request), 16_777_216)
         middleware = self.security.AccessControlMiddleware(
             self.downstream,
             build_config(
                 self.security,
                 "portal",
-                MCP_REQUEST_BODY_MAX_BYTES="8388608",
+                MCP_REQUEST_BODY_MAX_BYTES="16777216",
             ),
         )
 
